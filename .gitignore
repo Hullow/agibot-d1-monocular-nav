@@ -1,0 +1,20 @@
+# Python / local environment
+.venv/
+**/__pycache__/
+*.py[cod]
+*.egg-info/
+
+# OS & temporary files
+.DS_Store
+*.log
+d1-nav2-install.*
+
+# Heavy raw sweep data, reconstructions, and calibration images (480+ MB)
+d1-observations/
+
+# Third-party OpenMVS checkout & native build (445 MB)
+openMVS/
+
+# Vendor SDK documentation PDF & private support drafts (do not redistribute publicly)
+agibot-agiquad-d1-edu-ultra-quadruped-robot-sdk-development-guide-*.pdf
+agibot-support-control-switch-draft.md

@@ -1,12 +1,26 @@
 # agibot-d1-monocular-nav
 
+## Human-written intro
+Having access to a robust [Agibot-d1-ultra-w](https://store.agibot.com/products/d1-ultra-w), a wheeled quadruped, I set out to test out the autonomous navigation skills of the latest large AI models (at the time of testing, GPT-6.2 Astra, Fable 5.2, Gemini 4 Neon and Carbon). Lacking access to the LiDAR, I set out to create a scene mapping tool that only uses the robot's monocular wide-angle RGB camera, leveraging its ability to move to enable 3d scene reconstruction. This repo is the result of this work.
+
+What was tested:
+- Camera calibration (Charuco)
+- In-place posture sweep
+- 3d reconstruction with accuracy check  (distances were physically verified with a meter on the floor)
+- Obstacle mapping
+
+What remains to be tested:
+- Safety-first motion planner
+
+## Machine-written description
+
 **Camera-only (monocular) 3D photogrammetry and conservative autonomous navigation for the AgiBot D1 Ultra-W wheeled quadruped.**
 
 This project builds and validates an **images-only** geometry and planning pipeline — using **zero lidar, zero IMU, and zero wheel odometry** for 3D reconstruction or pose estimation. It calibrates the onboard wide-FOV RGB camera, captures stationary multi-view sequences via smooth vertical posture sweeps, reconstructs metric 3D geometry with COLMAP/PyCOLMAP and OpenMVS, validates absolute metric scale on independent objects, and generates top-down 2D clearance maps and conservative swept-volume motion plans.
 
 ---
 
-## Pipeline Architecture
+### Pipeline Architecture
 
 | Stage | Script | What It Does |
 |---|---|---|
@@ -19,7 +33,7 @@ This project builds and validates an **images-only** geometry and planning pipel
 
 ---
 
-## Verified Milestone 1 & Stage 3/4 Benchmarks
+### Verified Milestone 1 & Stage 3/4 Benchmarks
 
 Validated on live AgiBot D1 Ultra-W `1920×1080` RTSP captures (Apple M1 Pro, CPU + OpenMP):
 
@@ -30,15 +44,15 @@ Validated on live AgiBot D1 Ultra-W `1920×1080` RTSP captures (Apple M1 Pro, CP
 
 ---
 
-## Quickstart
+### Quickstart
 
-### 1. Offline verification (no robot required)
+#### 1. Offline verification (no robot required)
 ```bash
 .venv/bin/python scripts/test_photogrammetry_offline.py
 .venv/bin/python scripts/d1_camera_planner.py --self-test
 ```
 
-### 2. Live calibration & supervised posture sweep (AgiBot D1 Ultra-W)
+#### 2. Live calibration & supervised posture sweep (AgiBot D1 Ultra-W)
 ```bash
 # Calibrate camera with rigid ChArUco board (SDK stays CLOSED)
 .venv/bin/python scripts/d1_calibrate.py --gui --fresh
@@ -47,7 +61,7 @@ Validated on live AgiBot D1 Ultra-W `1920×1080` RTSP captures (Apple M1 Pro, CP
 .venv/bin/python scripts/d1_posture_sweep.py --execute-live
 ```
 
-### 3. Reconstruct, validate metric scale, and plan
+#### 3. Reconstruct, validate metric scale, and plan
 ```bash
 SWEEP=d1-observations/sweep-YYYYMMDD-HHMMSS
 
@@ -68,7 +82,7 @@ SWEEP=d1-observations/sweep-YYYYMMDD-HHMMSS
 
 ---
 
-## Safety Design Principles
+### Safety Design Principles
 
 - **Images-only geometry:** Lidar, IMU, and wheel odometry are never fed into reconstruction or camera poses.
 - **No threshold relaxation:** COLMAP geometric thresholds remain at stock values; degenerate/low-parallax sweeps are rejected rather than forced.
